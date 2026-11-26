@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>帝国时代 IV：全盘理解与基础理念</title>
+<style>
+:root{--ink:#22262e;--muted:#5b6472;--gold:#b8860b;--red:#8b1a1a;--bg:#fbfaf7;--line:#e6e1d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+header.hero{background:linear-gradient(140deg,#1b1f2a 0%,#2c2116 60%,#3d2a12 100%);color:#f5efe0;padding:56px 24px 44px;text-align:center}
+header.hero .kicker{letter-spacing:.3em;font-size:12px;color:#d9b45e;margin-bottom:14px}
+header.hero h1{margin:0 0 10px;font-size:34px;font-weight:700;letter-spacing:.02em;color:#f5efe0}
+header.hero .sub{color:#c9c1ae;font-size:14px}
+header.hero .goldline{width:80px;height:3px;background:#d9b45e;margin:20px auto 0;border-radius:2px}
+.layout{display:flex;max-width:1240px;margin:0 auto;padding:0 24px;gap:36px;align-items:flex-start}
+aside.toc{position:sticky;top:0;max-height:100vh;overflow:auto;width:250px;flex:0 0 250px;padding:28px 0 40px;font-size:13px}
+aside.toc .toc-title{font-weight:700;color:var(--red);margin-bottom:10px;letter-spacing:.08em;font-size:12px}
+aside.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;border-left:2px solid transparent;padding-left:10px}
+aside.toc a:hover{color:var(--red);border-left-color:var(--gold)}
+aside.toc a.toc-l2{margin-top:6px;font-weight:600;color:#3a404b}
+aside.toc a.toc-l3{padding-left:22px;font-size:12.5px}
+main{flex:1;min-width:0;padding:36px 0 80px}
+main p{margin:0 0 14px}
+h1{font-size:30px;line-height:1.35;margin:0 0 18px;color:#1b1f2a}
+h2{font-size:23px;margin:48px 0 16px;padding:10px 0 8px 14px;border-left:5px solid var(--red);color:#1b1f2a;background:linear-gradient(90deg,rgba(184,134,11,.08),transparent);border-radius:2px}
+h3{font-size:18px;margin:32px 0 10px;color:#2a2f38}
+h3::before{content:"";display:inline-block;width:7px;height:7px;background:var(--gold);margin-right:8px;vertical-align:2px;transform:rotate(45deg)}
+h4{font-size:16px;margin:22px 0 8px;color:#3a404b}
+a{color:#8b5a00;text-decoration:none;border-bottom:1px solid rgba(139,90,0,.25)}
+a:hover{border-bottom-color:var(--gold)}
+a.anchor{opacity:0;margin-left:8px;color:#c8bfa8;border:none;font-size:14px}
+h2:hover a.anchor,h3:hover a.anchor{opacity:1}
+blockquote{margin:18px 0;padding:12px 18px;background:#f6f2e8;border-left:4px solid var(--gold);color:#4a4540;border-radius:0 4px 4px 0}
+blockquote p{margin:0 0 6px}
+code{background:#efe9dc;padding:1px 5px;border-radius:3px;font-size:13px}
+pre{background:#1f232b;color:#e8e2d4;padding:16px;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0}
+.tablewrap{overflow-x:auto;margin:18px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f0ead9;color:#3d2f12;font-weight:600}
+tr:nth-child(even) td{background:#fcfaf4}
+hr{border:none;border-top:1px dashed #d8d0be;margin:40px 0}
+p.num{padding-left:1.4em;text-indent:-1.4em}
+footer{text-align:center;color:#8a8578;font-size:12.5px;padding:30px 20px 50px;border-top:1px solid #e6e1d6;margin-top:20px}
+#progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,#d9b45e,#8b1a1a);width:0;z-index:99}
+.topbtn{position:fixed;right:22px;bottom:22px;width:44px;height:44px;border-radius:50%;border:1px solid #d9cba6;background:#fffaf0;color:#6b4b00;font-size:18px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.tocbtn{display:none}
+@media (max-width:880px){
+  .layout{display:block;padding:0 16px}
+  aside.toc{display:none;position:fixed;inset:0;background:rgba(20,16,10,.55);z-index:50;padding:0}
+  aside.toc.open{display:block}
+  aside.toc .inner{background:#fffdf7;width:78%;max-width:320px;height:100%;overflow:auto;padding:24px 18px}
+  .tocbtn{display:block;position:fixed;right:18px;top:14px;z-index:60;background:#fffaf0;border:1px solid #d9cba6;border-radius:8px;padding:7px 12px;color:#6b4b00;font-size:13px}
+  header.hero h1{font-size:26px}
+  h2{font-size:20px}
+}
+@media (max-width:480px){
+  header.hero{padding:38px 16px 30px}
+  header.hero h1{font-size:22px}
+  header.hero .sub{font-size:12.5px}
+  main{padding:22px 0 60px}
+  h2{font-size:18px;padding-left:10px;margin-top:34px}
+  h3{font-size:16px}
+  table{font-size:12.5px}
+  th,td{padding:6px 7px}
+}
+body{overflow-x:hidden}
+@media print{
+  header.hero{background:#fff;color:#000;padding:10px 0}
+  aside.toc,.topbtn,.tocbtn,#progress,footer{display:none!important}
+  .layout{display:block;max-width:none;padding:0}
+  main{padding:0}
+  body{background:#fff;font-size:12pt}
+  h2{page-break-after:avoid}
+  .tablewrap{overflow:visible}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<button class="tocbtn" onclick="document.querySelector('aside.toc').classList.toggle('open')">☰ 目录</button>
+<header class="hero">
+  <div class="kicker">AGE OF EMPIRES IV · THEORY</div>
+  <h1>帝国时代 IV：全盘理解与基础理念</h1>
+  <div class="sub">22 个高手教学视频 + 1 篇专栏 · 逐条标注出处 · 2026-11-26</div>
+  <div class="goldline"></div>
+</header>
+<div class="layout">
+  <aside class="toc"><div class="inner">
+    <div class="toc-title">目录</div>
+    <a class='toc-l2' href='#0-一页速览'>0. 一页速览</a>
+<a class='toc-l2' href='#1-怎么读这份报告'>1. 怎么读这份报告</a>
+<a class='toc-l3' href='#1-1-来源分级'>1.1 来源分级</a>
+<a class='toc-l3' href='#1-2-时效规则'>1.2 时效规则</a>
+<a class='toc-l3' href='#1-3-具体对抗怎么用'>1.3 具体对抗怎么用</a>
+<a class='toc-l2' href='#2-帝国理念是什么'>2. 帝国理念是什么</a>
+<a class='toc-l3' href='#2-1-定义-可愛小羊毛-早期专栏'>2.1 定义（可愛小羊毛，早期专栏）</a>
+<a class='toc-l3' href='#2-2-调配-的正确定义-泯灭的纯真-2026-02'>2.2 「调配」的正确定义（泯灭的纯真，2026-02）</a>
+<a class='toc-l3' href='#2-3-理念的三个层次-本报告归纳'>2.3 理念的三个层次（本报告归纳）</a>
+<a class='toc-l2' href='#3-经济模型-把一切换算成时间'>3. 经济模型：把一切换算成时间</a>
+<a class='toc-l3' href='#3-1-农民是投资品-不是-人口'>3.1 农民是投资品，不是「人口」</a>
+<a class='toc-l3' href='#3-2-折算标尺-一切换算成-几个农民'>3.2 折算标尺：一切换算成「几个农民」</a>
+<a class='toc-l3' href='#3-2-1-从-1-农-40-分钟-推出全部配比'>3.2.1 从「1 农 40/分钟」推出全部配比</a>
+<a class='toc-l3' href='#3-3-tc-与建造-两个可算的模型'>3.3 TC 与建造：两个可算的模型</a>
+<a class='toc-l3' href='#3-4-资源的-物理-采集率-伐木三步-放置点'>3.4 资源的「物理」：采集率、伐木三步、放置点</a>
+<a class='toc-l3' href='#3-4-1-帝国理念-系列-采集的物理'>3.4.1 「帝国理念」系列：采集的物理</a>
+<a class='toc-l3' href='#3-5-资源观-需要什么采什么'>3.5 资源观：需要什么采什么</a>
+<a class='toc-l3' href='#3-6-升级时机-两个条件'>3.6 升级时机：两个条件</a>
+<a class='toc-l3' href='#3-7-资源剩余-囤积就是输'>3.7 「资源剩余」：囤积就是输</a>
+<a class='toc-l3' href='#3-8-本章小结'>3.8 本章小结</a>
+<a class='toc-l2' href='#4-军事模型-两层克制-一个循环'>4. 军事模型：两层克制 + 一个循环</a>
+<a class='toc-l3' href='#4-1-兵种克制-硬克与软克'>4.1 兵种克制：硬克与软克</a>
+<a class='toc-l3' href='#4-1-1-兵种选择的三个闸门'>4.1.1 兵种选择的三个闸门</a>
+<a class='toc-l3' href='#4-2-战术克制-双-tc-直城-速推的循环'>4.2 战术克制：双 TC / 直城 / 速推的循环</a>
+<a class='toc-l3' href='#4-3-版本克制-只记-最常见的那一套'>4.3 版本克制：只记「最常见的那一套」</a>
+<a class='toc-l3' href='#4-4-打法克制-五个最恶心打法的-识别-应对'>4.4 打法克制：五个最恶心打法的「识别 → 应对」</a>
+<a class='toc-l2' href='#5-操作模型-微操不是手速'>5. 操作模型：微操不是手速</a>
+<a class='toc-l3' href='#5-1-组合克制-双组合也有单一解'>5.1 组合克制：双组合也有单一解</a>
+<a class='toc-l3' href='#5-2-四个可练的动作'>5.2 四个可练的动作</a>
+<a class='toc-l3' href='#5-3-控制组-微操的地基'>5.3 控制组：微操的地基</a>
+<a class='toc-l3' href='#5-4-训练方法'>5.4 训练方法</a>
+<a class='toc-l2' href='#6-决策流程-从意图到操作的四个层'>6. 决策流程：从意图到操作的四个层</a>
+<a class='toc-l3' href='#6-1-四个阶段的时间窗'>6.1 四个阶段的时间窗</a>
+<a class='toc-l3' href='#6-2-时间窗-判读法-本报告的方法论核心'>6.2 「时间窗」判读法（本报告的方法论核心）</a>
+<a class='toc-l3' href='#6-2-1-双-tc-的-6-分钟赤字期-el-老师-2023'>6.2.1 双 TC 的「6 分钟赤字期」（EL 老师，2023）</a>
+<a class='toc-l3' href='#6-3-一条自检链-每-30-秒问自己一次'>6.3 一条自检链（每 30 秒问自己一次）</a>
+<a class='toc-l2' href='#7-可执行清单-30-条随身带'>7. 可执行清单：30 条随身带</a>
+<a class='toc-l3' href='#a-理念与决策-6-条'>A. 理念与决策（6 条）</a>
+<a class='toc-l3' href='#b-经济-10-条'>B. 经济（10 条）</a>
+<a class='toc-l3' href='#b2-采集的格子物理-3-条'>B2. 采集的格子物理（3 条）</a>
+<a class='toc-l3' href='#c-资源观-4-条'>C. 资源观（4 条）</a>
+<a class='toc-l3' href='#d-军事-7-条'>D. 军事（7 条）</a>
+<a class='toc-l3' href='#e-操作-3-条-微操课完整内容见第-5-章'>E. 操作（3 条，微操课完整内容见第 5 章）</a>
+<a class='toc-l2' href='#8-案例索引-哪条视频用哪场对抗说明了什么'>8. 案例索引：哪条视频用哪场对抗说明了什么</a>
+<a class='toc-l2' href='#9-出处台账'>9. 出处台账</a>
+<a class='toc-l2' href='#10-和金朝工程的关系'>10. 和金朝工程的关系</a>
+<a class='toc-l2' href='#附-待补与已知缺口'>附：待补与已知缺口</a>
+  </div></aside>
+  <main>
+    <blockquote>
+<p>学习报告 v1.1｜2026-11-26（增补 EL 老师帝国理念三讲 + 双 TC 理论）</p>
+<p>整理：莉莉</p>
+<p>素材：22 个 B 站视频 + 1 篇专栏文字稿，讲述者均为圈内知名高手</p>
+</blockquote>
+<hr>
+<h2 id='0-一页速览'>0. 一页速览<a class='anchor' href='#0-一页速览'>#</a></h2>
+<p><strong>一句话：帝国四的「理念」不是操作，而是三层可推导的判断——TC 不能闲着、资源跟着目标走、兵力要按对手实际组合来配。</strong></p>
+<p>这套理论可以从下往上拆成四个模型：</p>
+<div class='tablewrap'><table>
+<thead><tr><th>层</th><th>模型</th><th>一句话</th><th>主要来源</th></tr></thead><tbody>
+<tr><td>宏观</td><td><strong>经济模型</strong></td><td>村民是投资，一切投入都要算回本与机会成本</td><td>沃德马、可愛小羊毛</td></tr>
+<tr><td>中观</td><td><strong>军事模型</strong></td><td>克制是两层的：兵种克制 + 战术克制（双 TC / 直城 / 速推）</td><td>SwaggyProf、Beasty、兵种克制系列</td></tr>
+<tr><td>微观</td><td><strong>操作模型</strong></td><td>微操不是手速，是站位、集火、拉扯的决策</td><td>沃德马微操课</td></tr>
+<tr><td>元层</td><td><strong>理念模型</strong></td><td>不涉及熟练度、能自己想明白的基础理解，再往上推导</td><td>可愛小羊毛、泯灭的纯真</td></tr>
+</tbody></table></div>
+<hr>
+<h2 id='1-怎么读这份报告'>1. 怎么读这份报告<a class='anchor' href='#1-怎么读这份报告'>#</a></h2>
+<h3 id='1-1-来源分级'>1.1 来源分级<a class='anchor' href='#1-1-来源分级'>#</a></h3>
+<p>本报告每条结论都标出处。分级如下：</p>
+<ul>
+<li><strong>A（一手理论）</strong>：讲述者本人是圈内高水平玩家，且这条是他在讲「原理」而不是「这局怎么打」。</li>
+<li><strong>B（一手案例）</strong>：讲述者用一局具体对抗说明原理——案例本身有效，但结论要提炼成通用思路后才能搬走。</li>
+<li><strong>C（二手转述）</strong>：UP 转载、机翻字幕、或讲述者复述别人的结论。</li>
+</ul>
+<blockquote>
+<p><strong>机翻警告</strong>：本次多数中文字幕是机器翻译，已知错译例：<code>Yumi 弓足轻 → 玉米</code>、<code>长矛兵 → 叉子</code>、<code>骑士 → 金马</code>、<code>园艺学 → 原因学</code>、<code>生存技巧 → 生存技术</code>、<code>朱熹 → 九溪</code>、<code>Mangonel 拍车 → 投石机</code>。引用时已尽量还原，仍不确定处标「字幕不清」。</p>
+</blockquote>
+<h3 id='1-2-时效规则'>1.2 时效规则<a class='anchor' href='#1-2-时效规则'>#</a></h3>
+<p>帝国四每次补丁都会改数值与克制。本报告把内容分成两类，读的时候必须分开：</p>
+<ul>
+<li><strong>版本结论</strong>（会过期）：某文明当前强弱、某个单位数值、某套流程的分钟数。标注视频发布日与视频里提到的版本。</li>
+<li><strong>通用原理</strong>（不易过期）：ROI、克制关系、TC 回本、战术循环。这类可以长期用。</li>
+</ul>
+<p>本次素材的发布时间跨度是 <strong>2023-07 ~ 2026-09</strong>，其中：</p>
+<ul>
+<li>2023-07 的《把帝国的理念先搞懂》属旧版，只作理念参照，数值不采信。</li>
+<li>2025-05 的 Beasty 战术课、2025-09 的沃德马运营课，理论部分仍成立，具体数值需按当前补丁复核。</li>
+<li>2026 年的 SwaggyProf 版本克制、兵种克制 2026 版，版本结论最新，但仍以你实际游玩的补丁为准。</li>
+</ul>
+<h3 id='1-3-具体对抗怎么用'>1.3 具体对抗怎么用<a class='anchor' href='#1-3-具体对抗怎么用'>#</a></h3>
+<p>整理时特别约定：部分视频用具体对抗讲理论。本报告统一按「<strong>案例 → 它说明的原理 → 可搬走的通用思路</strong>」三段处理，案例只作证据，不作模板。</p>
+<hr>
+<h2 id='2-帝国理念是什么'>2. 帝国理念是什么<a class='anchor' href='#2-帝国理念是什么'>#</a></h2>
+<h3 id='2-1-定义-可愛小羊毛-早期专栏'>2.1 定义（可愛小羊毛，早期专栏）<a class='anchor' href='#2-1-定义-可愛小羊毛-早期专栏'>#</a></h3>
+<blockquote>
+<p>「帝国的理念是不涉及鼠标键盘熟练度技术的、你刚上手或刚玩几局几十局把游戏内容认全了就应该能自己想明白的最基础理解，以及由基础理解能推导出的更高级的理解。」（专栏原文）</p>
+</blockquote>
+<p>这句话把「理念」和「操作」「流程」切开了：</p>
+<ul>
+<li>操作 = 手速与键位，练就行；</li>
+<li>流程 = 别人总结好的打法顺序，背就行；</li>
+<li><strong>理念 = 从游戏规则本身推导出的判断</strong>，必须自己想通，否则换个局势就废。</li>
+</ul>
+<p>他给的推导链是这样的（专栏原文，标段落号）：</p>
+<p class='num'>1. <strong>农民不停</strong>：造农民 → 有资源 → 才可能完成胜利条件。「农民不停就是帝国理念」。</p>
+<p class='num'>2. <strong>从目标反推分配</strong>：升二本要 400 肉 200 金 → 开局就该用最快速度采到这两样。他甚至给出白板文明三种「只靠 TC 集结点」的分配解（2 金 9 肉 / 8 肉 3 金 / 7 肉 3 金 8 肉）。</p>
+<p class='num'>3. <strong>再高一层：不是所有局都要最快二本</strong>。「比如你想最快速度开 TC，你早升到二本什么都不会干……完美的情况是你刚到二本就有 400 木 350 石开 TC。」（原话）——目标变了，最优曲线就变了。</p>
+<p class='num'>4. <strong>兵种克制</strong>：每个兵的面板都写了擅长/不擅长，附加伤害数值直接可见；此外还有非附加伤害的克制（见 4.1）。</p>
+<p class='num'>5. <strong>资源观</strong>：「你需要什么资源就采什么资源」「干什么都要木材」——因为建筑、资源点、农田全要木材。</p>
+<p class='num'>6. <strong>胜利条件</strong>：三种胜利里地标胜利最好达成，而「地标胜利在大部分时候本质上是打架胜利」。</p>
+<p class='num'>7. <strong>两个方向</strong>：运营获胜（先发展后出兵）与军事获胜（先出兵打死对手）。</p>
+<p class='num'>8. <strong>顶层</strong>：到天梯前 1% 才会用到的地图控制 / 资源控制 / 战损。</p>
+<h3 id='2-2-调配-的正确定义-泯灭的纯真-2026-02'>2.2 「调配」的正确定义（泯灭的纯真，2026-02）<a class='anchor' href='#2-2-调配-的正确定义-泯灭的纯真-2026-02'>#</a></h3>
+<blockquote>
+<p>「调配是代表着你对未来方向的一个预测……并不一定是我资源花干净叫调配好。」（约 01:03–02:36）</p>
+</blockquote>
+<p>他举的例子：卷二时大量伐木吃肉出兵，发现打不死对面 → 开始把木农逐步转金农，为的是「上本」；同时前面的兵继续出，慢慢只留三个农民。<strong>调的是未来的方向，不是清空资源。</strong></p>
+<p>这条和沃德马的「资源失衡不是问题」是同一件事的两面：资源堆着不是罪，和未来目标对不上才是罪。</p>
+<h3 id='2-3-理念的三个层次-本报告归纳'>2.3 理念的三个层次（本报告归纳）<a class='anchor' href='#2-3-理念的三个层次-本报告归纳'>#</a></h3>
+<div class='tablewrap'><table>
+<thead><tr><th>层次</th><th>问题</th><th>答案</th></tr></thead><tbody>
+<tr><td>第一层：别停</td><td>TC 空转了吗？村民停了吗？</td><td>任何时刻先修这个，它是所有经济的底</td></tr>
+<tr><td>第二层：对齐</td><td>我现在采的资源，是下一个目标要的吗？</td><td>从目标反推分配；目标变，分配就变</td></tr>
+<tr><td>第三层：算账</td><td>这笔投入（兵、TC、科技）能换回什么？</td><td>ROI：换时间、换地图、换对手失误；换不回就是浪费</td></tr>
+</tbody></table></div>
+<hr>
+<h2 id='3-经济模型-把一切换算成时间'>3. 经济模型：把一切换算成时间<a class='anchor' href='#3-经济模型-把一切换算成时间'>#</a></h2>
+<h3 id='3-1-农民是投资品-不是-人口'>3.1 农民是投资品，不是「人口」<a class='anchor' href='#3-1-农民是投资品-不是-人口'>#</a></h3>
+<p>英格兰小鸡（每日小知识.30，2026-05-31）给了全套经济理论的基准数字：</p>
+<div class='tablewrap'><table>
+<thead><tr><th>项目</th><th>数值</th><th>说明</th></tr></thead><tbody>
+<tr><td>白板农民采集</td><td>约 <strong>40 资源/分钟</strong>（有效）</td><td>理论站定速率 <strong>0.75/秒 = 45/分钟</strong>；差的 5 点在走路（见 3.4 表）</td></tr>
+<tr><td>农民成本</td><td><strong>50 资源</strong></td><td>—</td></tr>
+<tr><td>农民回本</td><td>约 <strong>1 分 15 秒</strong></td><td>之后是纯赚</td></tr>
+<tr><td>圣物（教堂）</td><td>约 <strong>80 金/分钟</strong></td><td>≈ 2 个挖金农民（三本）</td></tr>
+<tr><td>四本「什一税仓库」</td><td>额外 <strong>90 资源</strong></td><td>圣物 ≈ 4 个农民</td></tr>
+<tr><td>圣地</td><td>约 <strong>100 金/分钟</strong></td><td>≈ 2.5 个农民</td></tr>
+</tbody></table></div>
+<p>由此得到第一条铁律：<strong>除非游戏会在 1:15 内结束、或人口已满，农民就要一直造。</strong> 这不是口号，是一个可以算的收益率——任何「先停农民攒资源」的决定，都要先跨过这道 1:15 的门槛。</p>
+<blockquote>
+<p>出处：英格兰小鸡《每日帝国小知识.30 帝国经济理念》BV16DVU6zE4r，0:32–1:59。</p>
+</blockquote>
+<h3 id='3-2-折算标尺-一切换算成-几个农民'>3.2 折算标尺：一切换算成「几个农民」<a class='anchor' href='#3-2-折算标尺-一切换算成-几个农民'>#</a></h3>
+<p>这套理论最有用的地方不是记住了 80 金/分钟，而是给了你一把<strong>统一标尺</strong>：任何收益都换算成「几个农民」。</p>
+<ul>
+<li>一个圣物 = 2 个农民；四本后 = 4 个农民。</li>
+<li>一个圣地 = 2.5 个农民。</li>
+<li>于是「要不要抢圣物」「要不要为圣地分兵」就不再是感觉，而是算术。</li>
+</ul>
+<p>可爱的羊毛的专栏把这条推到了更普遍：升二本要 400 肉 200 金 → 开局分配就该围绕这两样；开 TC 要 400 木 350 石 → 有时<strong>故意不最快升二本</strong>，因为你升上去也没事干，完美情况是刚到二本就有开 TC 的资源。（《统一回复什么是帝国的理念》第 2–3 段）</p>
+<p><strong>莉莉的判断</strong>：这是「经济模型」与「打法顺序」之间的分水岭。背流程的人只会「最快升二本」；懂模型的人会先问「升上去要干什么」，再决定资源曲线。两者在 5 分钟前看不出差别，在 8 分钟后的第一个大决策上差出胜负。</p>
+<h3 id='3-2-1-从-1-农-40-分钟-推出全部配比'>3.2.1 从「1 农 40/分钟」推出全部配比<a class='anchor' href='#3-2-1-从-1-农-40-分钟-推出全部配比'>#</a></h3>
+<p>泯灭的纯真《最保姆最纯萌新向帝国理念讲解》（2026-02）给了完整的推导链，这是本报告最实用的工具之一：</p>
+<ul>
+<li>金马 140 肉 + 100 金、35 秒 → 每分钟约 2 个 → 280 肉 + 200 金 → <strong>7 农吃肉 : 5 农挖金（7:5）</strong>；</li>
+<li>再算「维持村民不停」要 4 个肉农 → <strong>单马厩不断 = 11:5</strong>；</li>
+<li>双马厩 = 各自乘二再补村民 → <strong>17~18 : 10</strong>；</li>
+<li>换个兵种验证：70 肉 20 金、15 秒 → 每分钟 4 个 → 280 肉 80 金 → <strong>7:2</strong>；</li>
+<li><strong>通用上本配比：15 农吃肉 / 3 农伐木 / 8 农挖金</strong>（讲者原话「任何族通用」）。</li>
+</ul>
+<blockquote>
+<p>注意口径：公式值（17~18:10）与实战值（11 农挖金 + 16 农吃肉保 2~3 马厩）不是一套算法——后者含「维持村民」与产能假设。引用时别混算。</p>
+</blockquote>
+<p><strong>采集效率的硬排序</strong>（同一堂课，04:39–04:58）：<strong>木头最低；金、石头最高；肉：猪 &gt; 鹿 &gt; 羊 &gt; 果子。</strong> 调配的底层就是「先放在高效率资源上，缺口再用低效率补」。</p>
+<p><strong>食物来源的时间轴</strong>（11:29–12:34）：<strong>吃野（羊/果子）&gt; 种田</strong>，但 20 分钟后野资源耗尽必须转田；田的优点是「永远采不完」。所以三本之后农民要开始补伐木——因为修道院 200 木 + 一个产能 150 木，木材需求陡增。</p>
+<blockquote>
+<p>出处：泯灭的纯真《最保姆最纯萌新向帝国理念讲解》BV1obFMzvE7v（2026-02-02），03:03–17:55。口语数字与同作者/同源公式交叉验证见 笔记-02。</p>
+</blockquote>
+<h3 id='3-3-tc-与建造-两个可算的模型'>3.3 TC 与建造：两个可算的模型<a class='anchor' href='#3-3-tc-与建造-两个可算的模型'>#</a></h3>
+<p><strong>TC 回本模型</strong>（英格兰小鸡，.31，2026-09-13）：</p>
+<ul>
+<li>英格兰 TC = 400 木 + 300 石 = 700 资源，基础建造 150 秒；</li>
+<li>加上 7 个农民走路 10 秒 + 建造 50 秒的采集损失，<strong>成本基数 = 980</strong>；</li>
+<li>每个新农民还要 50 资源 ⇒ <strong>总成本 = 980 + 50N</strong>；</li>
+<li>7 农造，<strong>建成后约 327 秒（5 分半）回本</strong>；从开始造算约 377 秒（6 分多）。</li>
+</ul>
+<p>这里有一个反直觉的结论：<strong>人越多，回本时间越长，但总时间越短。</strong> 6 农 381 秒、7 农 377 秒、8 农 374 秒——你优化的是「几点开始赚」还是「几点造好」，是两种不同的目标。</p>
+<p><strong>建造公式</strong>（.25，2026-01-31）：</p>
+<blockquote>
+<p><strong>实际建造时间 = 基础时间 × 3 ÷ (N + 2)</strong></p>
+</blockquote>
+<p>磨坊基础 20 秒：3 农 12 秒、4 农 10 秒、5 农 8.5 秒。这条公式对<strong>所有建筑通用</strong>（TC 基础 150 秒，7 农 = 150×3/9 = 50 秒，与 .31 的设定完全吻合）。</p>
+<p>它的意义不是让你背数字，而是告诉你<strong>边际收益递减</strong>：第一个农民贡献 100% 效率，之后每个约 33%。所以「几个人敲地标」是一道经济题——除非时间本身值钱（挖不到金矿、必须早上二本出马弓反制叉弓），那就「事急从权」，不再看性价比。</p>
+<blockquote>
+<p>出处：英格兰小鸡《每日帝国小知识.31 TC 回本理论》BV1iZYB6XE1A；《.25 建造理论》BV1TV6nBiEkh。</p>
+</blockquote>
+<h3 id='3-4-资源的-物理-采集率-伐木三步-放置点'>3.4 资源的「物理」：采集率、伐木三步、放置点<a class='anchor' href='#3-4-资源的-物理-采集率-伐木三步-放置点'>#</a></h3>
+<p><strong>采集率以 seicing.com 为准</strong>（肥猫的秘密基地，抓取 2026-11-26，S14/DLC「Raiders of the North」时期）。素材来源方提醒过：食物来源的采集效率最近几个版本调整过，视频里的说法要按这张表校正。</p>
+<div class='tablewrap'><table>
+<thead><tr><th>资源</th><th>采集效率（资源/秒）</th><th>折算每分钟</th><th>运载量</th></tr></thead><tbody>
+<tr><td>浆果丛</td><td><strong>0.69</strong></td><td>41.4</td><td>10</td></tr>
+<tr><td>农田</td><td><strong>0.75</strong></td><td>45</td><td>10</td></tr>
+<tr><td>绵羊</td><td><strong>0.75</strong></td><td>45</td><td>10</td></tr>
+<tr><td>牛（畜牧）</td><td>0.81（同盟采集 0.66）</td><td>48.6</td><td>10</td></tr>
+<tr><td>牲畜围栏</td><td>0.70</td><td>42</td><td>10</td></tr>
+<tr><td>鹿（狩猎）</td><td><strong>0.825</strong></td><td>49.5</td><td>25</td></tr>
+<tr><td>野猪（狩猎）</td><td><strong>0.90</strong></td><td>54</td><td>25</td></tr>
+<tr><td>近海鱼群</td><td><strong>1.00</strong></td><td>60</td><td>10</td></tr>
+<tr><td>木材 / 黄金 / 石材</td><td><strong>0.75</strong></td><td>45</td><td>10</td></tr>
+<tr><td>清酒厂黄金（日本）</td><td>1.35</td><td>81</td><td>—</td></tr>
+</tbody></table></div>
+<p>读表要点：</p>
+<p class='num'>1. <strong>0.75/秒 = 45/分钟是「站定采集」的理论值</strong>；算上往返走路，实际有效约 40/分钟——所有「40 资源/分钟」的算法用一个就行，但要知道差的那 5 点在路上。</p>
+<p class='num'>2. <strong>食物排序（当前版本）：野猪 0.90 &gt; 鹿 0.825 &gt; 羊 = 农田 0.75 &gt; 浆果 0.69</strong>；鱼最快但受限地图。视频里「浆果最慢、野猪最快」的定性仍然成立，但<strong>羊和农田现在同速</strong>，这点和旧版印象不同。</p>
+<p class='num'>3. <strong>狩猎的运载量是 25，其他资源 10</strong>——打猎一趟带得更多，往返更少，这是它「有效效率更高」的另一半原因。</p>
+<p class='num'>4. <strong>科技加成（seicing 表）</strong>：园艺学 / 施肥 / 精准杂交育种 各 <strong>+10%</strong>（食物，不含狩猎与近海鱼）；生存技术 <strong>+15%</strong>（仅狩猎）；双阔斧 / 木材保存 / 横切锯 各 <strong>+15%</strong>；林业只 <strong>+100% 砍倒速度</strong>；特制矿锄 / 竖井开采 各 <strong>+15%</strong>（矿物）。</p>
+<p class='num'>5. <strong>推论</strong>：前期吃野（野猪/鹿）划算，但农田能吃到「园艺学三连」共 +30%，狩猎只有生存技术 +15%——<strong>拖到后期，田的效率会追上来</strong>，所以「20 分钟后转田」不只是因为野资源耗尽。</p>
+<p><strong>伐木分三步</strong>（.14）：砍倒 → 采集 → 运输，三步各有对应科技：</p>
+<div class='tablewrap'><table>
+<thead><tr><th>步骤</th><th>对应科技</th><th>常见误解</th></tr></thead><tbody>
+<tr><td>砍倒</td><td>林业</td><td>「伐木效率翻倍」只指<strong>砍倒速度</strong>，不含采集</td></tr>
+<tr><td>采集</td><td>双刃斧 → 木材保存 → 横切锯</td><td>各 +15%</td></tr>
+<tr><td>运输</td><td>手推车（磨坊升级）</td><td>—</td></tr>
+</tbody></table></div>
+<p>伐木场选点的论证很漂亮：以伐木场为圆心画圈，<strong>前进一格圈住的树太少，前进两格再下最科学</strong>。</p>
+<p><strong>吃肉看距离</strong>（.15 的定性，数值以上表为准）：浆果离 TC 最近、采集最慢；鹿中等；野猪最远、最快——<strong>离 TC 的距离与采集速率成正比，因为越远越危险</strong>。配套的实用技巧：杀猪要 1 侦察兵扛伤 + <strong>最少 5 个农民</strong>（少了侦察兵会阵亡）；任何动物尸骸<strong>最多 8 个农民</strong>同时采；尸骸离磨坊太近反而掉到 7 人。</p>
+<blockquote>
+<p>出处：采集率表 <a href='https://seicing.com/html/aoe2/unitaoe4/%E6%9D%91%E6%B0%91.html' target='_blank' rel='noopener'>seicing.com 村民页</a>（抓取 2026-11-26）；版本上下文 <a href='https://aoe4world.com/' target='_blank' rel='noopener'>AoE4World</a>（当前 DLC「Raiders of the North」2026-10-29，S14 于 2026-11-30 结束）。</p>
+<p>英格兰小鸡《.14 伐木理念》BV1TiSsBzEdR；《.15 吃肉理念》BV1SV2tBgEKS。字幕机翻已标注（「原因学」=园艺学、「生存技术」=生存技巧）。</p>
+</blockquote>
+<h3 id='3-4-1-帝国理念-系列-采集的物理'>3.4.1 「帝国理念」系列：采集的物理<a class='anchor' href='#3-4-1-帝国理念-系列-采集的物理'>#</a></h3>
+<p>UP 主 El_Shadoll_Winda（社区叫「EL 老师」）的《帝国理念》三讲 + 《理论学习·双 TC》，是本次素材里<strong>唯一从格子级机制推效率</strong>的一组。它和前面「40 资源/分钟」的算法互补：前者是宏观账，这组是微观物理。</p>
+<p><strong>第一讲·挖矿（BV1G9BLYiEW5，2024-12-14）</strong></p>
+<p>一次采集的完整轮回是：<strong>采集 → 走路 → 上交（固定 1.4 秒）→ 走回</strong>。所以「减少上交次数」本身就是提效——1.4 秒约等于走 1~1.5 格；矿场紧贴金矿，实心到实心仍有 3 小格（4 格减村民占的 1 格），一来一回约 3.4 秒，<strong>一趟就少约 3 资源</strong>。</p>
+<p>格子机制（这组视频的独有内容）：</p>
+<ul>
+<li>建筑有两套体积：<strong>建造面积</strong>（占大格，别人不能建）和<strong>碰撞体积</strong>（实心，村民能贴进去）。矿场是 2×2 大格，实心只有 1×1；黄金是 3×3 大格；</li>
+<li>村民碰撞箱约 1.1×1 小格；木/羊/鹿/猪都占 1×1 → 周围 8 格可采 → <strong>所以一只动物最多 8 个人吃</strong>；</li>
+<li>果子占 3×3，可能横跨两个大格 → 实际距离比看上去远。</li>
+</ul>
+<p>两条可执行结论：</p>
+<p class='num'>1. <strong>矿场摆在「正面」</strong>（让村民走斜线）比摆侧面约 +1~2%——提升小，安全优先。</p>
+<p class='num'>2. <strong>要补矿场</strong>：10 村民以下不用补；10 人以上补，<strong>每 6~9 人一个矿场</strong>。回本：10 人普通文明约 5 分钟、法兰西约 2.5 分钟；后期 15 人时几十秒就回本、提升 4~5%。原理是<strong>科技只缩短「采集时间」，走路和上交的占比会越来越大</strong>；补矿场同时缩短后两项，所以和科技叠加是「事半功倍」。</p>
+<p><strong>第二讲·吃羊（BV1Wb6zYZEUC，2025-01-02）</strong></p>
+<p>核心只有一句：<strong>把羊杀在磨坊/TC 的「虚影」里</strong>（建筑占地内、非实心的可进入区域）。</p>
+<ul>
+<li>在虚影内采集的村民可以<strong>原地上交</strong>，不用走到实体边上；</li>
+<li>羊每靠近一格约 <strong>+3%</strong>，完全放进虚影（A 点）是 <strong>+6~7%</strong>；</li>
+<li>一个反直觉点：<strong>帝国 4 没有「卡位」</strong>——村民可以互相穿越，只是同一格不能两人同时采集；所谓「卡住」其实是采集位点不够；</li>
+<li><strong>蒙古牧场有坑</strong>：牧场右键集结，羊会被吸附到建筑外约 3 格的位置 → 吃到的是 0.6 左右的基础效率，等于白丢一个园艺学。需要手动把羊再次集结进虚影（视频后半演示了「一次操作」的做法）。</li>
+</ul>
+<p><strong>第三讲·种田（BV1XcLD6BEnj，2026-05-20）</strong></p>
+<p>把田按「采集位点数 × 单格储量」分类，结论是<strong>单格储量决定一切</strong>：</p>
+<div class='tablewrap'><table>
+<thead><tr><th>田</th><th>文明</th><th>采集位点</th><th>单格储量</th><th>备注</th></tr></thead><tbody>
+<tr><td>水稻田</td><td>中国/朱熹/日本/大明</td><td>4×4 = 16</td><td><strong>7.5 肉</strong></td><td>裸种田效率低（一趟要跨两个位点），点手推车后才起飞</td></tr>
+<tr><td>小麦田</td><td>其他文明</td><td>12</td><td><strong>10 肉</strong></td><td>初始效率高；<strong>手推车对它提升极低</strong>（携带量变大→跨两位点→多一次前摇，三级科技甚至下降）</td></tr>
+<tr><td>橄榄树田</td><td>拜占庭</td><td>9</td><td>约 13.3</td><td>最差，但产橄榄油 ×1.2 后追平</td></tr>
+<tr><td>金朝水稻田</td><td>金朝</td><td>16</td><td><strong>25 肉</strong></td><td>单格储量最高，一趟不用换位；普通村民种田效率全场最高</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>手推车仍然要点</strong>，只是它对小麦田本身的收益低（它管的是木/金/石）；</li>
+<li><strong>金朝马农种田</strong>：其他资源 2.2 倍，种田只有约 1.9 倍；但马农生产时间更短，折算后 ≈ 2 个金农，所以马农种田不亏；</li>
+<li>英格兰满加成种田约 <strong>0.937/秒</strong>，加圈地 <strong>1.096/秒</strong>（UP 主简介补的数据）。</li>
+</ul>
+<blockquote>
+<p>出处：El_Shadoll_Winda《帝国理念第一讲：如何正确的挖矿？》BV1G9BLYiEW5（2024-12-14，18:10）；《第二讲：如何正确的吃羊》BV1Wb6zYZEUC（2025-01-02，32:09）；《第三讲：种田效率哪家强？》BV1XcLD6BEnj（2026-05-20，14:45）。</p>
+<p>注意：第一讲里的采集速率表是 2024-12 的版本（视频自己也说「以后版本可能会改，但理念不会变」）；本报告统一用 seicing 2026-11 数据（3.4 表），两者有出入时以 seicing 为准。</p>
+</blockquote>
+<h3 id='3-5-资源观-需要什么采什么'>3.5 资源观：需要什么采什么<a class='anchor' href='#3-5-资源观-需要什么采什么'>#</a></h3>
+<p>可愛小羊毛的专栏把资源问题直接化掉：</p>
+<blockquote>
+<p>「你需要什么资源就采什么资源。……你要种田就要木材，你出骑士要肉金，出步弓要肉木，开 TC 要木石，升本要肉金。」</p>
+</blockquote>
+<p>再往上推一层，他得出「木材是一切」的结论：建筑要木、采资源要建资源点、食物会耗尽必须种田、种田也要木。所以<strong>运营的本质是资源转化，而资源转化的核心是木材</strong>。</p>
+<p>这与沃德马的「资源失衡不是问题」是同一枚硬币的两面：</p>
+<blockquote>
+<p>「不要害怕让木线闲置。如果你的正确选择是上城堡，就上城。……你在这里收集了所有木材，不要建十个农田或者其他什么，这样只会拖慢你的进度。」（五大 Pro 运营思路，约 09:57–10:39）</p>
+</blockquote>
+<p><strong>莉莉的判断</strong>：新手最怕「资源堆着」，高手最怕「资源堆在错的地方」。判断标准不是「花干净」，而是「这批资源是不是下一个目标要的」——这正是泯灭的纯真定义「调配」时说的：调配是<strong>对未来的预测</strong>，不是清空库存。</p>
+<h3 id='3-6-升级时机-两个条件'>3.6 升级时机：两个条件<a class='anchor' href='#3-6-升级时机-两个条件'>#</a></h3>
+<p>沃德马给的升级经验法则，是本次素材里最实用的可执行标准之一：</p>
+<p class='num'>1. <strong>每条资源线约 8–10 个村民时</strong>，才值得点该线的一级/二级升级；</p>
+<p class='num'>2. <strong>升级必须服务当前策略</strong>——冲城/冲帝的关键节点可以跳过升级，先上时代。</p>
+<p>配套的例子：3 个村民采金时点采矿升级「毫无意义」，到城堡 12–15 农采金才划算；6 分钟只有 5 个弓箭手就建铁匠铺点升级，是典型错误——「如果你再加一个弓箭手，你的伤害本来就已经翻倍了，所以为什么要升级？」</p>
+<blockquote>
+<p>出处：沃德马《五大 Pro 运营思路》BV1hjpBzvEmw，13:23–17:12。</p>
+</blockquote>
+<h3 id='3-7-资源剩余-囤积就是输'>3.7 「资源剩余」：囤积就是输<a class='anchor' href='#3-7-资源剩余-囤积就是输'>#</a></h3>
+<p>沃德马的《资源管理的艺术》（2026-09-04，35:47）整节课只讲一个核心概念：<strong>resource surplus（资源剩余）</strong>。</p>
+<ul>
+<li><strong>采资源必须带目的</strong>：「我不是在采集资源，我只是在采集<strong>为特定目标所需的资源</strong>。」</li>
+<li><strong>囤积必须有名目</strong>：升城堡要 1200 食物 + 600 金，堆这些是对的；但「升城堡的同时还想打仗」，就是问题——钱没有对应的用途。</li>
+<li><strong>一个可练的标准</strong>：他给的训练叫「运营一」——<strong>前 12–13 分钟，每种资源储备不超过 300</strong>，超了就重开这一局。这不是洁癖，是把「资源闲置」变成可量化的错误。</li>
+<li><strong>看左下角</strong>：随时扫资源栏，任何一堆资源都要能立刻说出它对应什么（500 食物 = 5 个肉马 / 10 个农民 / 下一批弓箭手）。说不出来就是囤积。</li>
+<li><strong>食物农按兵种算</strong>：长弓约 3 个食物农、长矛约 5 个、肉马约 6 个；组合配比：长弓+长矛 = 19 食物 / 16 木，纯长弓 = 13 / 13（议会厅 ≈ 两个靶场）。</li>
+<li><strong>食物来源的效率</strong>：野猪/鹿 &gt; 羊 &gt; 田。8 个农吃野猪（带生存技巧）≈ 12 个农吃羊——「采集野猪相当于免费获得四个村民」；所以不要一上来就撒田。</li>
+<li><strong>放置点距离</strong>：「伐木场每走两格，收入减少约 40%」——12 个村委会干出 8 或 6 个农的活。</li>
+<li><strong>迫使对手闲置，是比杀村民更稳的赢法</strong>：你不用杀他，只要让他村民没事干；100% vs 80–90% 的效率差会随时间复利。</li>
+<li><strong>产能不够就补建筑，不要排长队</strong>：一栋生产建筑队列超过 2 个单位，就该造同类型第二栋。</li>
+<li><strong>地图资源是固定的</strong>：三片浆果（两片 6、一片 8）、4 块金矿（一大四小）、野猪始终在最远处、1v1 共 5 个圣物——开局就标记全部资源，别等推进时「以为没食物了」。</li>
+</ul>
+<blockquote>
+<p>出处：沃德马（Valdemar）《资源管理的艺术 · 排位基础课》BV1Rmtd6RE9F（2026-09-04）。</p>
+</blockquote>
+<p><strong>莉莉的判断</strong>：这一课和「需要什么采什么」「资源失衡不是问题」听起来矛盾，其实是一条线的三个刻度——</p>
+<ul>
+<li><strong>方向</strong>：采的资源要对得上目标（可爱的小羊毛、沃德马五大 Pro）；</li>
+<li><strong>存量</strong>：堆超过 300 就是闲置（资源管理课）；</li>
+<li><strong>例外</strong>：为了冲时代/冲关键节点而主动堆，是策略不是失误（五大 Pro 的上城段）。</li>
+</ul>
+<h3 id='3-8-本章小结'>3.8 本章小结<a class='anchor' href='#3-8-本章小结'>#</a></h3>
+<p>经济模型的三个可算结论：</p>
+<p class='num'>1. <strong>农民 1:15 回本</strong> → 默认不停产，例外要能说清；</p>
+<p class='num'>2. <strong>建造时间 = 基础 × 3/(N+2)</strong> → 敲几个人是选择题，不是越多越好；</p>
+<p class='num'>3. <strong>升级看「该线人数 × 是否服务当前策略」</strong> → 8–10 人是经验阈值，但策略优先。</p>
+<p>三者的共同点：<strong>都变成了时间问题</strong>。这也是后面军事模型的关键——当经济是「时间函数」，军事打的就是「时间差」。</p>
+<hr>
+<h2 id='4-军事模型-两层克制-一个循环'>4. 军事模型：两层克制 + 一个循环<a class='anchor' href='#4-军事模型-两层克制-一个循环'>#</a></h2>
+<p>帝国四的「克制」有两层，很多人只学了第一层：</p>
+<ul>
+<li><strong>兵种克制</strong>：谁打谁伤害高（微观，打一场战斗）；</li>
+<li><strong>战术克制</strong>：双 TC / 直城 / 速推的循环（宏观，打一局游戏）。</li>
+</ul>
+<h3 id='4-1-兵种克制-硬克与软克'>4.1 兵种克制：硬克与软克<a class='anchor' href='#4-1-兵种克制-硬克与软克'>#</a></h3>
+<p>进村通行搬运的《兵种克制系统 2026》（BV1oJBoBJEdK，2025-12-26）给出了完整框架：</p>
+<p><strong>克制的定义</strong>：直接对抗某单位时「表现显著更优」。分两类：</p>
+<ul>
+<li><strong>硬克</strong> = 有额外伤害加成（Bonus Damage）+ 换得起（Cost Efficiency）。例：长枪兵对骑兵约 3 倍伤害。</li>
+<li><strong>软克</strong> = 没有加成，但占便宜：更便宜、射程更远、更快、血更厚、护甲更高。例：弓箭手对弩手——无加成，但造价低、血量伤害相近，同等资源下占优。</li>
+</ul>
+<p><strong>五档卡片语义</strong>（全片统一）：Best = 我硬克谁；Good = 我软克谁；Bad = 我被谁软克；Worst = 我被谁硬克。</p>
+<p>十张标准单位卡片合成一张总表（详见 笔记-04，此处给最常用的反查）：</p>
+<div class='tablewrap'><table>
+<thead><tr><th>你要打的目标</th><th>硬克它</th><th>软克它</th></tr></thead><tbody>
+<tr><td>骑士/金马</td><td>长枪兵、弩手</td><td>—</td></tr>
+<tr><td>重装步兵</td><td>弩手、弩车</td><td>骑士、大炮、火枪</td></tr>
+<tr><td>弓箭手</td><td>拍车、骑手</td><td>重装步兵</td></tr>
+<tr><td>长枪兵</td><td>弓箭手、弩车</td><td>弩手、拍车、重装步兵、火枪、大炮</td></tr>
+<tr><td>攻城器</td><td>骑手、骑士</td><td>—</td></tr>
+<tr><td>拍车</td><td>骑手、骑士</td><td>大炮</td></tr>
+</tbody></table></div>
+<p>（完整十单位表在笔记-04，含「大象/骑射/骆驼」特殊单位篇。）</p>
+<p><strong>四个反直觉的陷阱</strong>（视频原话与卡片要点）：</p>
+<p class='num'>1. <strong>「叉叉克马」是半句真理</strong>：长枪兵硬克骑兵，但它自己无甲、机动差，被弩手/拍车/重装步兵/火枪/大炮软克、被弓箭手/弩车硬克——纯叉阵遇到远程会被快速换掉。</p>
+<p class='num'>2. <strong>金马没有官方硬克目标</strong>：卡片 Best 栏写的是「No Official Hard Counters」，Worst 只有长枪兵、弩手。它强在「没有硬克它的东西」，不是「它克一切」。</p>
+<p class='num'>3. <strong>金马克骑手是软克、不是硬克</strong>——作者自己否了「硬克」说法（4:28）。</p>
+<p class='num'>4. <strong>大炮没有硬克</strong>：卡片 Best 只有建筑和海军，因为「交换效率并不高效」；它强在拆建筑，不是野战万能。</p>
+<p><strong>克制表管不了的五件事</strong>（片尾清单）：站位、工事、夹击、铁匠铺升级、风筝。同样的兵表，城墙和地形能把「该赢」打成「该输」。</p>
+<p><strong>特殊单位要跳出标准表</strong>（第二集，BV1xzBCBFEy9，2025-12-28）：</p>
+<ul>
+<li><strong>骑射类</strong>（蒙古突骑、罗斯骑射手、阿金吉）：不需要加成也能「硬克」近战步兵——靠机动与射程；但怕拍车、骆驼骑兵、塔象、标枪单位。</li>
+<li><strong>骆驼</strong>：对马匹骑兵有伤害压制（口播：骆驼对马骑兵约 -20% 伤害），是「反马」的专解。</li>
+<li><strong>战象</strong>：移动攻城器械，硬克骑兵/近战/攻城；<strong>弩兵+长枪</strong>是它的硬克，弓箭手基本无效。</li>
+<li><strong>塔象</strong>：<strong>不是重型单位</strong>——所以弩兵对它的加成不触发；长枪、骑兵、标枪是正解。</li>
+<li><strong>一条通用判断</strong>：先看单位标签（重甲/非重甲、骑兵/步兵、攻城），再决定用哪套克制——<strong>标签比名字重要</strong>。</li>
+</ul>
+<blockquote>
+<p>出处：进村通行《兵种克制系统 2026》BV1oJBoBJEdK，0:35–10:57；《…大象骑射骆驼篇 2026》BV1xzBCBFEy9。完整 14 单位表见 笔记-04。</p>
+</blockquote>
+<h3 id='4-1-1-兵种选择的三个闸门'>4.1.1 兵种选择的三个闸门<a class='anchor' href='#4-1-1-兵种选择的三个闸门'>#</a></h3>
+<p>泯灭的纯真用兰开斯特弓手做了完整论证，这是可复用的模板（05:02–08:00）：</p>
+<p class='num'>1. <strong>性价比闸</strong>：95 资源 vs 普通小弓 80 资源，贵 15——却只多 1 格射程，攻击力一模一样。「多花 15 块钱，买了一个攻击一样的兵」。</p>
+<p class='num'>2. <strong>资源结构闸</strong>：45 木意味着要大量伐木，而农田也要木。「出弓和种田是二选一的」「种田和出弓箭手他是相违背的」——不只适用兰开斯特，也解释为什么英格兰出不起长弓。</p>
+<p class='num'>3. <strong>组合闸</strong>：「金马+小弓」是通用强组合，但兰开斯特金马是白板，对不过别家金马——组合里最弱那一环决定组合能不能玩。</p>
+<p><strong>结论</strong>：兵种价值 = 造价 × 战力 × 资源结构 × 组合可行性，四者缺一不可。看到别人用某个兵很强，先过这三道闸再抄。</p>
+<blockquote>
+<p>出处：泯灭的纯真《最保姆最纯萌新向帝国理念讲解》BV1obFMzvE7v，05:02–08:00。</p>
+</blockquote>
+<h3 id='4-2-战术克制-双-tc-直城-速推的循环'>4.2 战术克制：双 TC / 直城 / 速推的循环<a class='anchor' href='#4-2-战术克制-双-tc-直城-速推的循环'>#</a></h3>
+<p>Beasty 的这堂课，是本次素材里理论层级最高的一条。先记住一句前提：</p>
+<blockquote>
+<p>「这三者不是三个兵种战术，而是<strong>三种资源分配方式</strong>」——把同一份开局资源投给村民、投给时代、还是投给兵。</p>
+</blockquote>
+<p><strong>画布上的原始循环</strong>（0:30–0:56）：</p>
+<pre>
+TECH &gt; ARMY &gt; ECO &gt; （回到 TECH）
+直城 &gt; 速推 &gt; 双TC &gt; 直城
+</pre>
+<div class='tablewrap'><table>
+<thead><tr><th>攻方 ↓ / 守方 →</th><th>双TC（ECO·偷）</th><th>直城（TECH·稳）</th><th>速推（ARMY·莽）</th></tr></thead><tbody>
+<tr><td><strong>双TC</strong></td><td>均势（比谁更贪）</td><td><strong>克</strong></td><td><strong>被克</strong></td></tr>
+<tr><td><strong>直城</strong></td><td><strong>被克</strong></td><td>均势（比城堡时间窗）</td><td><strong>克</strong></td></tr>
+<tr><td><strong>速推</strong></td><td><strong>克</strong></td><td><strong>被克</strong></td><td>均势（比谁先成型）</td></tr>
+</tbody></table></div>
+<p><strong>为什么克</strong>（Beasty 的逻辑链）：</p>
+<p class='num'>1. <strong>双TC 克直城 = 直城没有手段惩罚贪经济。</strong> 直城前 8–10 分钟几乎不出兵，双TC 的第二个 TC 是「无风险投资」；等城堡单位成型，双TC 已经多出十几个村民，而且<strong>还能再选一次</strong>（3TC 继续贪 / 2TC→FC 抢同一个城堡时间点）。直城方唯一的补偿是圣物，「代价是放弃部分圣物控制权，但这是必要妥协」。</p>
+<p class='num'>2. <strong>直城克速推 = 质量碾压 + all-in 没有第二波。</strong> 速推必须在前 10 分钟打崩；拖过城堡时间点，城堡单位换战损更划算，而 all-in 方经济已被自己掏空。</p>
+<p class='num'>3. <strong>速推克双TC = 后者的收益是时间函数，速推打的是时间差。</strong> 双TC 的雪球必须靠村民<strong>活着采集</strong>才成立；速推直接打<strong>食物来源与 TC</strong>，投资回收曲线直接断掉。</p>
+<p><strong>这套循环不是铁律</strong>——Beasty 自己说「这个规则在帝国 4 中部分适用（somewhat true, but not）」。它更像一张「默认假设表」：默认情况下按这个想，遇到反例再修正。</p>
+<p><strong>十个失效条件</strong>（原话给的，不是推论）：</p>
+<p class='num'>1. 贪的时点过了（对手已定式完成，你还在贪）；</p>
+<p class='num'>2. 双TC→直城时文明不够格（没有白塔/骑士/特殊单位）；</p>
+<p class='num'>3. 直城方拿不到金（「升了城堡但没有金，就是无意义的」）；</p>
+<p class='num'>4. 直城方食物耗尽；</p>
+<p class='num'>5. 地图不给面子（鹿群离主基地远、出生点差）；</p>
+<p class='num'>6. 双TC 方村民被打断采集；</p>
+<p class='num'>7. 速推撞上塔和地形；</p>
+<p class='num'>8. 面对数量优势却造「最好的单位」；</p>
+<p class='num'>9. 不侦察（对手停兵你没发现）；</p>
+<p class='num'>10. 白塔建成前的空窗。</p>
+<p><strong>决策树</strong>（本报告按 Beasty 的分叉整理）：</p>
+<pre>
+侦察：看对方 TC 数 / 兵 / 时代
+├─ 对方双TC → ①自己也双TC再3TC贪 ②2TC→FC（需白塔/骑士） ③全力爆兵打TC/食物
+├─ 对方直城 → ①同时间点抢城 ②骚扰+塔压金矿断金 ③双TC硬吃经济
+└─ 对方速推 → ①塔+守拖过时间窗 ②少量兵稳住再上城反打 ③全押对攻（风险最高）
+</pre>
+<blockquote>
+<p>出处：Beasty《讲解战术克制关系-双TC、直城和速推》BV1FQjDzBEzS（UP：Maysee今天吃什么，原片 YouTube，2025-05-26），全片 40:38。关键段已逐字核对，见 笔记-06。</p>
+</blockquote>
+<p><strong>莉莉的判断</strong>：这个循环真正的价值不在「背石头剪刀布」，而在它把<strong>经济、军事、时代</strong>统一成了一个变量——<strong>时间</strong>。双TC 买时间、直城熬时间、速推抢时间。理解了这一点，你看到任何一局都能立刻问：「现在谁的时间在被浪费？」</p>
+<h3 id='4-3-版本克制-只记-最常见的那一套'>4.3 版本克制：只记「最常见的那一套」<a class='anchor' href='#4-3-版本克制-只记-最常见的那一套'>#</a></h3>
+<p>SwaggyProf（通过进村通行译制）的两条版本克制课，覆盖了 2026 年 8–9 月版本的 <strong>10 个基础文明 + 13 个 DLC 文明</strong>。但它的方法论比具体结论更值钱：</p>
+<blockquote>
+<p>「每个文明只有 1–2 套最常见的打法。为每套准备『识别信号 + 应对』，比背全部招式有效。」</p>
+</blockquote>
+<p><strong>通用原理</strong>（不随补丁变，从视频里提炼）：</p>
+<p class='num'>1. 对手防御强势期不要决战（英格兰白塔/双TC：正面推是送兵）；</p>
+<p class='num'>2. 圣物/圣地是可量化的经济外挂（圣地 ≈ 3 农、5 圣物 ≈ 领先），谁拿谁滚雪球；</p>
+<p class='num'>3. 打卡位/直城型对手，打的是它的<strong>升级路径</strong>，不是它的军队（断金、逼建防御、杀升级中的村民）；</p>
+<p class='num'>4. 快攻的真实收益 = 延迟升级 + 杀村民，不必一波打穿；</p>
+<p class='num'>5. 「金马+弓」有模板化解法：侦察兵贴马厩预判路线 → 资源点在 TC/塔覆盖内 → 开阔地数量优势包夹 → 用更便宜的马叉换；</p>
+<p class='num'>6. 资源打击要看对手<strong>真正缺什么</strong>（黑衣缺食物不是金，罗斯缺鹿群不是金矿）；</p>
+<p class='num'>7. 给对手体系「成型时间」打表（英格兰双TC 约 17 分钟、罗斯直城 8 分钟以上）——成型前是你的窗口；</p>
+<p class='num'>8. 有续航（德里学者）才能打消耗；</p>
+<p class='num'>9. 拉长对局克制低经济上限文明（蒙古）。</p>
+<p><strong>版本结论</strong>（会过期，基准 2026-08 / 2026-09，仅作参考）：英格兰修道院+双TC、法兰西金马/金马弓、罗斯鹿群赏金直城、神罗直城大兵营、黑衣低金升级+骆驼弓、联通封建骚扰+农田转型、德里抢三圣地、蒙古前期压迫、奥斯曼军校西帕希、马里当佐+投矛+牛爆。</p>
+<blockquote>
+<p>出处：SwaggyProf《必学！版本克制详解！基础版本》BV1ro8A6dErC（2026-08-21，25:25）；《DLC文明版本克制详解》BV14vYK6JEUf（2026-09-11，29:02）。全表见 笔记-05。</p>
+</blockquote>
+<p><strong>DLC 版（13 个文明，2026-09 基准）</strong>用同一套方法，只是把「识别信号」换成「看建筑/看资源」：</p>
+<ul>
+<li><strong>日本</strong>：半价兵营 + 直城；不出叉约 7:30 上城，出叉延后到 8:30——把攻击设在它把资源全投进地标的那一刻。</li>
+<li><strong>阿尤布</strong>：智慧宫约 7:38 开始自建 = 正在升级；它升级慢、<strong>不能多农加速</strong>，这是潜入窗口。</li>
+<li><strong>金帐汗国</strong>：升级要 2–3 分钟，所以总是在封建施压——打敖包、断食物即可；不要高估它的封建强度。</li>
+<li><strong>马其顿</strong>：兵营 200 木（常规 150）+ 黑暗无经济加成 → <strong>黑暗叉爆</strong>是专解。</li>
+<li><strong>龙罗</strong>：裸直城大兵营很难阻止，但「断金 → 到城堡没金」依然成立；把它从鹿上赶走，它只能转农田。</li>
+<li><strong>图图</strong>：10–12 分钟断兵。</li>
+<li><strong>电信（中国）</strong>：江南塔快攻——片中直言「可能是目前游戏的最强策略，需要削弱」；死穴是 14–16 分钟食物耗尽、被迫转田。</li>
+</ul>
+<blockquote>
+<p>出处：SwaggyProf《DLC文明版本克制详解》BV14vYK6JEUf（2026-09-11，29:02）。逐文明步骤见 笔记-05。</p>
+</blockquote>
+<h3 id='4-4-打法克制-五个最恶心打法的-识别-应对'>4.4 打法克制：五个最恶心打法的「识别 → 应对」<a class='anchor' href='#4-4-打法克制-五个最恶心打法的-识别-应对'>#</a></h3>
+<p>SwaggyProf 的第三课（BV1g1pz6sEq6，14:12）按「有多难打」排了五套打法，每套都给「怎么运作 + 怎么破」。这类内容版本性最强（他自己说「电信江南塔该削了」），但<strong>方法论</strong>很稳：<strong>先认信号，再掐时间窗，最后给对手制造「必须花钱」的压力</strong>。</p>
+<div class='tablewrap'><table>
+<thead><tr><th>#</th><th>打法</th><th>识别信号</th><th>核心应对</th><th>失效/窗口</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>法兰西封建快攻</strong></td><td>4:00–4:30 升城、骑兵学校、金马/金马+弓</td><td>侦察兵贴骑兵学校跟金马路线 → 马叉（叉守金马、肉马抓弓）→ 提前塔/墙限制切入角度 → 肉马骚扰法国基地（不施压他就无干扰发育）</td><td>高段位侦察到位就没那么强</td></tr>
+<tr><td>2</td><td><strong>马其顿快速帝王</strong></td><td>快速吃鹿、直冲城堡、金角塔、12 分钟甲胄骑兵+火弩</td><td>黑暗/封建极限施压，别让它免费吃鹿吃金；黑暗叉爆（它兵营 200 木、矛兵更贵、黑暗无经济加成）</td><td>它黑暗时代很弱、封建只是平均</td></tr>
+<tr><td>3</td><td><strong>圣殿骑士堡垒爆</strong></td><td>双 TC 爆经济，然后到处下堡（每堡 +1 朝圣者）</td><td>极压到它下不出堡；不让免费采石、不让碰圣地、派小队巡逻盯朝圣者</td><td>到「每圣地都有堡」就基本没救</td></tr>
+<tr><td>4</td><td><strong>兰开斯特城堡爆</strong></td><td>2 分钟派 10 农穿地图、短弓狙农、在建堡</td><td>侦察它基地看村民是否出门 → 挪资源去别处（别被狙）→ 忽略城堡继续出兵 → 等它双 TC 就去打它主基地</td><td>10 农穿地图是巨大投资，你不慌就领先</td></tr>
+<tr><td>5</td><td><strong>江南塔快攻</strong>（字幕机翻「电信」，应为「中国」）</td><td>江南塔 + 塔里爆兵（皇卫/诸葛弩）</td><td>撑到 14–16 分钟它食物耗尽、被迫转田；有防御地标就守（图格鲁克/克里姆林/兰开堡/撒哈拉贸易网络），没有就用金马多方向骚扰逼它回防</td><td>食物一断它就废；但作者认为这套「加成过头」，等削</td></tr>
+</tbody></table></div>
+<blockquote>
+<p>出处：SwaggyProf《应对五个最恶心的打法》BV1g1pz6sEq6（2026-10-13 前后版本），全片 14:12。</p>
+<p>字幕是机翻，单位/文明名已尽量还原；「电信」应为机翻的「中国」（Chinese），不是「联通」。</p>
+</blockquote>
+<p><strong>这五条背后的通用原理</strong>（可搬到任何版本）：</p>
+<p class='num'>1. <strong>快攻的生死线是「对手有没有提前侦察」</strong>——五条里四条的第一应对都是侦察；</p>
+<p class='num'>2. <strong>boom 型打法的生死线是「成型拐点」</strong>——马其顿 12 分钟、圣殿「每圣地都有堡」、兰开「堡+白塔」；在拐点前动手，别等；</p>
+<p class='num'>3. <strong>压制的目的不是杀光，是让对方「必须花钱防守」</strong>，从而打断他的时间表；</p>
+<p class='num'>4. <strong>承认有些打法就是版本过强</strong>（江南塔），打不过不代表你菜——等补丁、或换文明。</p>
+<hr>
+<h2 id='5-操作模型-微操不是手速'>5. 操作模型：微操不是手速<a class='anchor' href='#5-操作模型-微操不是手速'>#</a></h2>
+<p>先给一个权重：沃德马说「你真正需要的微操，是游戏的 1%；其余都是宏观运营策略」。所以这一章放在最后，且只讲能练的东西。</p>
+<h3 id='5-1-组合克制-双组合也有单一解'>5.1 组合克制：双组合也有单一解<a class='anchor' href='#5-1-组合克制-双组合也有单一解'>#</a></h3>
+<p>沃德马的微操课（2026-09-05，46:42）开头就纠正了一个常见误区：<strong>微操的前提是「组合」，不是「单兵」</strong>。</p>
+<p>三种基础双组合形成一个循环：</p>
+<div class='tablewrap'><table>
+<thead><tr><th>组合</th><th>被谁克</th><th>原因</th></tr></thead><tbody>
+<tr><td><strong>马叉</strong>（肉马 + 长矛）</td><td>叉（长矛兵）</td><td>两个单位都吃长矛的加成</td></tr>
+<tr><td><strong>马弓</strong>（肉马 + 弓箭手）</td><td>肉马</td><td>肉马克弓箭手，长矛追不上</td></tr>
+<tr><td><strong>叉弓</strong>（长矛 + 弓箭手）</td><td>弓箭手</td><td>弓箭手克长矛</td></tr>
+</tbody></table></div>
+<p>更反直觉的一条：<strong>每个双组合都有「单一单位」克制它</strong>——对抗马叉，出叉子；对抗马弓，出肉马；对抗叉弓，出弓箭手。所以看到「兵营 + 靶场」的叉弓开局，你不需要造马弓，<strong>直接出弓箭手</strong>就够；看到「金马 + 弓箭手」，如果你有金马，<strong>直接全金马</strong>（对方把资源花在弓箭手上了，你的数量优势更大）。</p>
+<blockquote>
+<p>出处：沃德马《微操完全指南》BV1VDtd69ETz，00:53–02:53。</p>
+</blockquote>
+<h3 id='5-2-四个可练的动作'>5.2 四个可练的动作<a class='anchor' href='#5-2-四个可练的动作'>#</a></h3>
+<p>同一堂课把微操拆成了可执行的动作（06:54–11:15）：</p>
+<p class='num'>1. <strong>走 A（攻击移动）</strong>：让单位自己找目标，不手动点；长矛尤其适合走 A。</p>
+<p class='num'>2. <strong>前移隐蔽（绕后）</strong>：肉马从侧后绕到弓箭手头上，逼对方先处理长矛。</p>
+<p class='num'>3. <strong>单点集火</strong>：弓箭手少于 10 个时，走 A 会分散伤害，必须手动点同一目标（两连击打死一个长矛）；10 个以上可以一击秒杀长矛。</p>
+<p class='num'>4. <strong>风筝</strong>：边打边退（弓箭手打长矛时），用移速换伤害。</p>
+<p>还有一个「数量纪律」：三组合对局里<strong>长矛兵只需要少量</strong>（够挡骑兵就行），其余留给骑兵和弓箭手——「很多玩家造太多长矛兵导致阵亡」。弓箭手要<strong>略多于 10 名</strong>，才能封锁对方长矛。</p>
+<h3 id='5-3-控制组-微操的地基'>5.3 控制组：微操的地基<a class='anchor' href='#5-3-控制组-微操的地基'>#</a></h3>
+<p>沃德马的键位习惯（02:55–04:30）：</p>
+<ul>
+<li>近战步兵一组、远程步兵一组、骑兵一组、攻城器一组；</li>
+<li>骚扰组（3、4 号）留两个，放不同单位；</li>
+<li><code>Ctrl+1</code> 创建控制组，<code>Shift+Ctrl+1</code> 添加；移除就是取消选择后新建空组；</li>
+<li>找不到单位时用「闲置军事单位」热键 + 全选，再归组。</li>
+</ul>
+<p>泯灭的纯真补了另一条：<strong>用「画面中所有远程/近战/骑兵」的分类选择键</strong>，而不是「选择所有军事单位」（F2）。F2 会框到屏幕外的单位，来回摇摆、极难控；分类键只选画面内的，才能真正做到「边甩边打」。</p>
+<blockquote>
+<p>出处：沃德马《微操完全指南》02:55–04:30；泯灭的纯真《最保姆最纯萌新向帝国理念讲解》BV1obFMzvE7v，18:45–22:52。</p>
+</blockquote>
+<h3 id='5-4-训练方法'>5.4 训练方法<a class='anchor' href='#5-4-训练方法'>#</a></h3>
+<p>沃德马给的是「可量化」的训练（04:51–06:30）：瞄准训练器练精准点选，目标至少连续 30 秒、最好 1 分钟；Aegis 训练器练建造键位，从「看到就建」到凭直觉；难度靠加时代、换文明来提。</p>
+<p><strong>莉莉的判断</strong>：这条课最重要的不是某个操作，而是它把「微操」从玄学变成了三件事——组合、键位、训练量。和前面几章一样，可练、可算、可复盘。</p>
+<hr>
+<h2 id='6-决策流程-从意图到操作的四个层'>6. 决策流程：从意图到操作的四个层<a class='anchor' href='#6-决策流程-从意图到操作的四个层'>#</a></h2>
+<p>把前面三个模型串起来，一局游戏的决策链是：</p>
+<pre>
+看地图+文明 → 选「怎么赢」（运营/军事/地图控制）
+            → 选「战术」（双TC/直城/速推）
+            → 定「调配」（资源比例，随目标变）
+            → 定「组合」（按对手实际兵种）
+            → 操作（微操、队列、编队）
+</pre>
+<p>这条链的关键是<strong>每一层都要能回答上一层的「为什么」</strong>：</p>
+<ul>
+<li>为什么这样调配？因为要开 TC（目标）；</li>
+<li>为什么开 TC？因为选了运营获胜（意图）；</li>
+<li>为什么运营获胜？因为地图/文明/对手情况适合（信息）。</li>
+</ul>
+<p>反过来，新手最常犯的错是「从操作层倒推」：看到别人这么打就照抄，跳过了「为什么」。</p>
+<h3 id='6-1-四个阶段的时间窗'>6.1 四个阶段的时间窗<a class='anchor' href='#6-1-四个阶段的时间窗'>#</a></h3>
+<div class='tablewrap'><table>
+<thead><tr><th>阶段</th><th>时间</th><th>你要完成的事</th><th>常见失败</th></tr></thead><tbody>
+<tr><td>开局</td><td>0–5 分</td><td>农民不停、升二本、侦察对方第一个兵/TC</td><td>微操村民、忘了造农、傻等资源</td></tr>
+<tr><td>封建</td><td>5–10 分</td><td>第一波兵/直城/双TC 落地；抢圣物</td><td>资源失衡、兵不成型、没侦察</td></tr>
+<tr><td>城堡</td><td>10–15 分</td><td>城堡时间点、兵种质量反转、产能铺开</td><td>断金、食物耗尽、被时间窗打死</td></tr>
+<tr><td>后期</td><td>15 分+</td><td>地图控制、攻城拆建筑、地标胜利</td><td>兵力多但没分兵、不打经济</td></tr>
+</tbody></table></div>
+<p>（这张表的「时间点」是 2025–2026 版本的天梯经验值，随补丁浮动，只作节奏参照。）</p>
+<h3 id='6-2-时间窗-判读法-本报告的方法论核心'>6.2 「时间窗」判读法（本报告的方法论核心）<a class='anchor' href='#6-2-时间窗-判读法-本报告的方法论核心'>#</a></h3>
+<p>所有素材指向同一个判断工具：<strong>每个战术都有一段时间窗，胜负就是谁先把对方的时间窗打空。</strong></p>
+<ul>
+<li>双TC 的时间窗：从第二个 TC 落地到对手进攻成型之间。窗内安全滚雪球，窗外还没有兵就危险。</li>
+<li>直城的时间窗：从放弃兵到城堡单位成型之间。窗内空虚，窗外质量碾压；直城方最怕「窗外还没金」。</li>
+<li>速推的时间窗：从第一波兵到对手上城之前。窗内必须打出伤害，窗外自己经济已空、没有第二波。</li>
+</ul>
+<p>判读方法：<strong>看对手在花钱做什么，就知道他的时间窗还剩多久。</strong></p>
+<ul>
+<li>对手在补第二 TC → 他买时间，你该施压；</li>
+<li>对手在升城 → 他在熬时间，你该打断（断金/杀升级农民）；</li>
+<li>对手在爆兵 → 他在抢时间，你该守过窗口。</li>
+</ul>
+<h3 id='6-2-1-双-tc-的-6-分钟赤字期-el-老师-2023'>6.2.1 双 TC 的「6 分钟赤字期」（EL 老师，2023）<a class='anchor' href='#6-2-1-双-tc-的-6-分钟赤字期-el-老师-2023'>#</a></h3>
+<p>EL 老师用一张回本曲线，把双 TC 的时间窗算得明明白白（BV1Km4y1J7hG，2023-07，30:10）：</p>
+<ul>
+<li>成本：第二 TC 约 <strong>750</strong> 资源；</li>
+<li>假设综合采集率 0.6（高效资源）/ 0.5（木、果）——这是 2023 数据，现在基础是 0.75，但<strong>方法不变</strong>；</li>
+<li><strong>回本：TC 建好后 5 分 40 秒</strong>（约 6 分钟）；回本后 <strong>80 秒净赚 720</strong>（约一个 TC 的钱）；到 10 分钟净赚约 <strong>3000</strong>；</li>
+<li>所以 6 分钟前，TC 不带来任何正向产出——<strong>这段时间是双 TC 方的弱势期</strong>；</li>
+<li>反推：看到对手在 5 分钟下第二 TC，<strong>6:10–12:10 就是你的窗口</strong>（对方兵少）：可以进攻、可以干扰、也可以「对着开」。</li>
+</ul>
+<p>三条配套结论：</p>
+<p class='num'>1. <strong>TC 别开在木/果旁</strong>（低效资源），10 分钟收益会掉约 25%；</p>
+<p class='num'>2. <strong>开 TC 后还去种田 = 回本没戏</strong>——木全变成田，TC 的产出被稀释；</p>
+<p class='num'>3. <strong>法兰西/罗斯开 TC 收益更高</strong>：法兰西大量采金（高效），罗斯木材有 +20% 加成（0.5 → 0.6，低效变高效）。</p>
+<blockquote>
+<p>出处：El_Shadoll_Winda《帝国理论学习第一期——双TC理论》BV1Km4y1J7hG（2023-07-13）。</p>
+<p>时效：视频里的 0.6/0.5 是 2023 年换算值；现在采集基础 0.75，重算后回本会更快。<strong>请把「赤字期约 6 分钟」当结构，数字按当前版本复核。</strong></p>
+</blockquote>
+<h3 id='6-3-一条自检链-每-30-秒问自己一次'>6.3 一条自检链（每 30 秒问自己一次）<a class='anchor' href='#6-3-一条自检链-每-30-秒问自己一次'>#</a></h3>
+<p class='num'>1. TC 空转了吗？（最低级但最致命）</p>
+<p class='num'>2. 我现在采的资源，是下一个目标要的吗？（对齐）</p>
+<p class='num'>3. 对手在干什么？他的时间窗还剩多久？（信息）</p>
+<p class='num'>4. 我这一波兵，换回了什么？（ROI）</p>
+<p>这四问分别对应「别停」「对齐」「算账」三个理念层次和「时间窗」判读，是整份报告最浓缩的可执行工具。</p>
+<hr>
+<h2 id='7-可执行清单-30-条随身带'>7. 可执行清单：30 条随身带<a class='anchor' href='#7-可执行清单-30-条随身带'>#</a></h2>
+<blockquote>
+<p>每条都带来源，可按需回溯到视频时间戳；「★」是莉莉认为最容易被忽略、收益最高的几条。</p>
+</blockquote>
+<h3 id='a-理念与决策-6-条'>A. 理念与决策（6 条）<a class='anchor' href='#a-理念与决策-6-条'>#</a></h3>
+<p class='num'>1. ★ <strong>每局开始先选「怎么赢」</strong>：运营获胜、军事获胜，或高水平的地图/战损控制。不要一上来就想连招。（可愛小羊毛，文档段33–36）</p>
+<p class='num'>2. ★ <strong>理念 = 能自己推出来的因果链</strong>，不是背来的流程；换局势就失效的「知识」不是理念。（同上，段1）</p>
+<p class='num'>3. <strong>从胜利条件倒推</strong>：要升二本 → 先算 400 肉 200 金；要开 TC → 先算 400 木 350 石。有时故意不最快升二本。（同上，段3、段10）</p>
+<p class='num'>4. <strong>「调配」是对未来的预判</strong>，不是把资源花干净。（泯灭的纯真 01:03）</p>
+<p class='num'>5. <strong>输了先找决策链断在哪一层</strong>（布局→组合→时机→分兵），而不是先怀疑手速。（奥斯曼 vs 日本复盘课）</p>
+<p class='num'>6. <strong>版本结论和通用原理分开记</strong>：截图标注日期，补丁一换就复核。（SwaggyProf 版本克制课的方法论）</p>
+<h3 id='b-经济-10-条'>B. 经济（10 条）<a class='anchor' href='#b-经济-10-条'>#</a></h3>
+<p class='num'>7. ★ <strong>农民 1:15 回本，默认不停产</strong>；两个例外：游戏 1:15 内结束、人口已满。（.30 经济理念 0:32）</p>
+<p class='num'>8. <strong>一切收益换算成「几个农民」</strong>：圣物 = 2 农（四本 4 农）、圣地 = 2.5 农。（同上 1:05–1:59）</p>
+<p class='num'>9. <strong>后期 200 人口要减农民加部队</strong>，把经济优势换成战损优势。（同上 1:41）</p>
+<p class='num'>10. ★ <strong>建造时间 = 基础 × 3/(N+2)</strong>：敲几个人是选择题；边际收益递减，1 农最省经济，多农抢时间。（.25 建造理论）</p>
+<p class='num'>11. <strong>TC 回本</strong>：成本 980+50N，7 农建成后约 5 分半回本；人越多回本越慢但总时间越短。（.31 TC 回本）</p>
+<p class='num'>12. <strong>升级时机 = 该线 8–10 个村民 × 是否服务当前策略</strong>；冲时代可以先跳过升级。（沃德马五大 Pro 13:23）</p>
+<p class='num'>13. <strong>没有值得升级的单位就别建铁匠铺/点升级</strong>——多造一个兵往往比升级划算。（同上 16:32）</p>
+<p class='num'>14. <strong>伐木分三步</strong>：砍倒（林业）/采集（双刃斧→保存→横切锯）/运输（手推车）；「伐木效率翻倍」只指砍倒。（.14 伐木）</p>
+<p class='num'>15. <strong>伐木场前进两格再下</strong>，一圈覆盖的树更多。（同上）</p>
+<p class='num'>16. <strong>吃肉看距离</strong>：越远越快（越危险）；杀猪 1 侦察 + 最少 5 农；尸骸最多 8 农。（.15 吃肉）</p>
+<h3 id='b2-采集的格子物理-3-条'>B2. 采集的格子物理（3 条）<a class='anchor' href='#b2-采集的格子物理-3-条'>#</a></h3>
+<p class='num'>17. ★ <strong>羊/牛要杀在磨坊或 TC 的「虚影」里</strong>：原地上交，+6~7%；每靠近一格约 +3%。（EL 老师·第二讲）</p>
+<p class='num'>18. ★ <strong>10 个村民以上就补矿场</strong>，每 6~9 人一个；科技只缩短采集时间，矿场缩短走路+上交，两者叠加事半功倍。（EL 老师·第一讲）</p>
+<p class='num'>19. <strong>开 TC 后别急着种田</strong>；种田会稀释 TC 回本，除非你是英格兰想龟。（EL 老师·双 TC 理论）</p>
+<h3 id='c-资源观-4-条'>C. 资源观（4 条）<a class='anchor' href='#c-资源观-4-条'>#</a></h3>
+<p class='num'>17. ★ <strong>需要什么采什么</strong>：种田要木、骑士要肉金、步兵弓要肉木、开 TC 要木石、升本要肉金。（文档段17–20）</p>
+<p class='num'>18. <strong>木材是转化枢纽</strong>，木材分配 = 节奏分配。（同上段21–22）</p>
+<p class='num'>19. <strong>资源失衡不是问题，「为了不浪费而拖慢关键节点」才是</strong>。（沃德马 09:57）</p>
+<p class='num'>20. <strong>资源打击要打对手真正缺的</strong>：黑衣缺食物、罗斯缺鹿群。（SwaggyProf 版本克制）</p>
+<h3 id='d-军事-7-条'>D. 军事（7 条）<a class='anchor' href='#d-军事-7-条'>#</a></h3>
+<p class='num'>21. ★ <strong>克制分两层</strong>：硬克（附加伤害 + 换得起）和软克（便宜/射程/移速/血/甲）。（兵种克制 2026，0:35–1:35）</p>
+<p class='num'>22. <strong>金马没有官方硬克目标</strong>，它强在「没有硬克它的东西」；长枪/弩手是唯二弱点。（同上卡片5）</p>
+<p class='num'>23. <strong>纯叉阵会被远程换光</strong>：长枪无甲、机动差，只适合防骑兵/护圣物，不适合当主战组合。（同上 + 奥斯曼复盘课）</p>
+<p class='num'>24. <strong>兵种组合要按对手实际兵种算</strong>，不是按文明印象；「金马+矛」对金马弓好用、对弓足轻白给。（奥斯曼复盘课 10:23）</p>
+<p class='num'>25. <strong>优势兵力要分兵</strong>：不分兵就永远找不到伤害；攻城器前面要有近战接战。（同上 17:44）</p>
+<p class='num'>26. <strong>战术克制是启发式</strong>：双TC 克直城、直城克速推、速推克双TC；但 Beasty 自己说「部分适用」。（Beasty，0:54）</p>
+<p class='num'>27. <strong>快攻的真实收益是延迟升级 + 杀村民</strong>，不必一波打穿。（SwaggyProf 法兰西段）</p>
+<h3 id='e-操作-3-条-微操课完整内容见第-5-章'>E. 操作（3 条，微操课完整内容见第 5 章）<a class='anchor' href='#e-操作-3-条-微操课完整内容见第-5-章'>#</a></h3>
+<p class='num'>28. <strong>先把开局流程练成肌肉记忆</strong>，注意力留给侦察与决策。（沃德马，0:42）</p>
+<p class='num'>29. <strong>单位、TC、升级都是成本</strong>，每次行动都要能说清「换回了什么」。（同上 10:19）</p>
+<p class='num'>30. <strong>侦察是第一位的</strong>：对手停兵 = 他在转城或转经济，你也该慢下来。（Beasty 25:12）</p>
+<hr>
+<h2 id='8-案例索引-哪条视频用哪场对抗说明了什么'>8. 案例索引：哪条视频用哪场对抗说明了什么<a class='anchor' href='#8-案例索引-哪条视频用哪场对抗说明了什么'>#</a></h2>
+<blockquote>
+<p>这张表是给「想复看某个原理」用的，不是给「想学某个文明」用的。看具体结论请回原视频，并注意版本。</p>
+</blockquote>
+<div class='tablewrap'><table>
+<thead><tr><th>案例</th><th>出处</th><th>具体说明</th><th>提炼出的通用原理</th></tr></thead><tbody>
+<tr><td>神罗速升城堡（7 分钟）并放弃伐木</td><td>沃德马五大Pro，0–10:39</td><td>整局以神罗演示：先流程、后侦察、上城时木线闲置</td><td>目标优先于「不浪费」；资源失衡可以接受</td></tr>
+<tr><td>2 金马 vs 10 长矛的试探</td><td>沃德马，11:38–12:20</td><td>用最小兵力逼对手过度反应</td><td>试探成本要低，收益来自对手过度配置</td></tr>
+<tr><td>钻石段奥斯曼 vs 日本</td><td>奥斯曼vs日本复盘课（BV1Zu3e6WEKs）</td><td>蓝方奥斯曼输给日本，主播逐帧找错</td><td>输局是布局→组合→时机→分兵的四层连锁失误</td></tr>
+<tr><td>英格兰白塔 + 双 TC</td><td>SwaggyProf 版本克制，0:18–3:20</td><td>示范重防御文明怎么打</td><td>对手防御强势期不决战，用经济外挂滚雪球</td></tr>
+<tr><td>罗斯鹿群赏金</td><td>SwaggyProf 版本克制，7:40</td><td>示范「断资源转换链」</td><td>打对手的特殊收益来源，而不是打它的兵</td></tr>
+<tr><td>德里三圣地 + 学者治疗</td><td>SwaggyProf 版本克制，16:53–19:14</td><td>示范占点型文明的两面性</td><td>占点会分兵；有续航才能打消耗</td></tr>
+<tr><td>法兰西金马开局</td><td>Beasty，5:55–7:20</td><td>示范 all-in 的目标选择</td><td>速推打食物/TC，不打兵</td></tr>
+<tr><td>英格兰 2TC→白塔直城</td><td>Beasty，9:55–10:35</td><td>示范「经济型转技术型」</td><td>双 TC 之后仍可选第二条路（3TC 或 FC）</td></tr>
+<tr><td>蒙古突骑 / 罗斯骑射 / 塔象</td><td>兵种克制 2026 第二集</td><td>示范特殊单位跳出标准表</td><td>先看标签（重型/非重型）再选克制</td></tr>
+<tr><td>拜占庭/朱熹等 DLC 文明</td><td>SwaggyProf DLC 版本克制</td><td>示范版本环境变化</td><td>版本结论要标注日期与补丁</td></tr>
+</tbody></table></div>
+<hr>
+<h2 id='9-出处台账'>9. 出处台账<a class='anchor' href='#9-出处台账'>#</a></h2>
+<p>完整台账（BV、UP、发布日、时长、字幕字数、版本线索）见 视频台账。本报告主要引用的来源：</p>
+<div class='tablewrap'><table>
+<thead><tr><th>讲述者</th><th>视频</th><th>BV</th><th>发布</th><th>性质</th></tr></thead><tbody>
+<tr><td>沃德马（Valdemar）</td><td>五大 Pro 运营思路</td><td>BV1hjpBzvEmw</td><td>2025-09-15</td><td>A：教练课</td></tr>
+<tr><td>沃德马（Valdemar）</td><td>资源管理的艺术（排位基础课）</td><td>BV1Rmtd6RE9F</td><td>2026-09-04</td><td>A：基础课</td></tr>
+<tr><td>沃德马（Valdemar）</td><td>微操完全指南（排位基础课）</td><td>BV1VDtd69ETz</td><td>2026-09-05</td><td>A：基础课</td></tr>
+<tr><td>沃德马（Valdemar）</td><td>钻石段奥斯曼 vs 日本复盘</td><td>BV1Zu3e6WEKs</td><td>2026-07-28</td><td>B：复盘局</td></tr>
+<tr><td>El_Shadoll_Winda</td><td>帝国理念第一讲：如何正确挖矿</td><td>BV1G9BLYiEW5</td><td>2024-12-14</td><td>A：格子机制课</td></tr>
+<tr><td>El_Shadoll_Winda</td><td>帝国理念第二讲：如何正确吃羊</td><td>BV1Wb6zYZEUC</td><td>2025-01-02</td><td>A：格子机制课</td></tr>
+<tr><td>El_Shadoll_Winda</td><td>帝国理念第三讲：种田效率哪家强</td><td>BV1XcLD6BEnj</td><td>2026-05-20</td><td>A：机制测试</td></tr>
+<tr><td>El_Shadoll_Winda</td><td>理论学习第一期：双 TC 理论</td><td>BV1Km4y1J7hG</td><td>2023-07-13</td><td>A：旧版数据、方法可用</td></tr>
+<tr><td>可愛小羊毛</td><td>把帝国的理念先搞懂</td><td>BV1p14y1B7fe</td><td>2023-07-31</td><td>A：旧版理念课（仅框架）</td></tr>
+<tr><td>可愛小羊毛</td><td>统一回复什么是帝国的理念</td><td>opus 873398788108058657</td><td>早期</td><td>A：理念定义（文字稿）</td></tr>
+<tr><td>泯灭的纯真</td><td>最保姆最纯萌新向帝国理念讲解</td><td>BV1obFMzvE7v</td><td>2026-02-02</td><td>A：课堂讲授</td></tr>
+<tr><td>英格兰小鸡</td><td>每日帝国小知识 .30/.31/.25/.16/.15/.14</td><td>BV16DVU6zE4r 等</td><td>2026-01~09</td><td>A：数值课</td></tr>
+<tr><td>进村通行（译制）</td><td>兵种克制系统 2026（标准/特殊）</td><td>BV1oJBoBJEdK、BV1xzBCBFEy9</td><td>2025-12</td><td>A：系统课</td></tr>
+<tr><td>SwaggyProf（译制）</td><td>版本克制（基础/DLC）、五个恶心打法</td><td>BV1ro8A6dErC、BV14vYK6JEUf、BV1g1pz6sEq6</td><td>2026-08~10</td><td>A：版本课</td></tr>
+<tr><td>Beasty</td><td>战术克制关系：双TC/直城/速推</td><td>BV1FQjDzBEzS</td><td>2025-05-26</td><td>A：理论课</td></tr>
+</tbody></table></div>
+<p><strong>数据源</strong>：采集率以 <a href='https://seicing.com/html/aoe2/unitaoe4/%E6%9D%91%E6%B0%91.html' target='_blank' rel='noopener'>seicing.com</a>（2026-11-26 抓取）为准；版本环境以 <a href='https://aoe4world.com/' target='_blank' rel='noopener'>AoE4World</a> 为准（当前 DLC「Raiders of the North」2026-10-29，S14 于 2026-11-30 结束）。</p>
+<hr>
+<h2 id='10-和金朝工程的关系'>10. 和金朝工程的关系<a class='anchor' href='#10-和金朝工程的关系'>#</a></h2>
+<p>这份报告是<strong>底座</strong>，2026-11-25 金朝学习工程 是<strong>实例</strong>。</p>
+<ul>
+<li>金朝报告的「哪套流程、什么时间点、吃什么资源」是具体执行；</li>
+<li>本报告的「经济模型、军事模型、时间窗」是判断框架；</li>
+<li>读法建议：先看本报告第 2、3、6 章建立判断，再看金朝报告的具体流程；遇到新版本/新文明，用本报告的框架重新推一遍，而不是套旧结论。</li>
+</ul>
+<hr>
+<h2 id='附-待补与已知缺口'>附：待补与已知缺口<a class='anchor' href='#附-待补与已知缺口'>#</a></h2>
+<p class='num'>1. <strong>《把帝国的理念先搞懂》（BV1p14y1B7fe，2023-07-31）</strong>：2023 旧版，未取得字幕，仅作理念框架参照，未引用具体数值与结论。</p>
+<p class='num'>2. <strong>字幕为机翻</strong>：所有数字都已与画面/口播交叉核对，仍有机翻错词（已在正文标注原词与纠正）；「字幕不清」处未采信。</p>
+<p class='num'>3. <strong>版本时效</strong>：每条版本结论都标了视频发布日；游戏补丁更新后，请按第 1.2 节规则复核。</p>
+<p class='num'>4. <strong>未覆盖</strong>：本报告不含具体文明的教学流程（那是金朝工程的事），也不含胜率统计——本次素材里没有统计源。</p>
+<p>本报告 v1，出处全部可回溯到 BV 与时间戳；底稿在 <code>资料\</code> 下。</p>
+  </main>
+</div>
+<button class="topbtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">↑</button>
+<footer>莉莉整理 · 出处可回溯到 BV 与时间戳 · 采集率以 seicing.com 为准</footer>
+<script>
+document.addEventListener('scroll',()=>{
+  const h=document.documentElement;
+  const p=(h.scrollTop)/(h.scrollHeight-h.clientHeight);
+  document.getElementById('progress').style.width=(p*100)+'%';
+});
+document.querySelectorAll('aside.toc a').forEach(a=>a.addEventListener('click',()=>{
+  document.querySelector('aside.toc').classList.remove('open');
+}));
+</script>
+</body>
+</html>
